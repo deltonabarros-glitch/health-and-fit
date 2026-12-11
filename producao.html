@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport"
         content="width=device-width, initial-scale=1">
-  <title>Health & Fit</title>
+  <title>Health &amp; Fit</title>
 
   <script src="https://accounts.google.com/gsi/client"
           async defer></script>
@@ -19,29 +19,37 @@
       background: #f1f5f9;
       color: #1e293b;
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       padding: 20px;
+    }
+
+    main {
+      width: 100%;
+      max-width: 480px;
+      margin: 20px auto;
     }
 
     .card {
       background: white;
-      width: 100%;
-      max-width: 420px;
-      padding: 32px;
-      border-radius: 20px;
-      text-align: center;
-      box-shadow: 0 8px 30px #00000012;
+      padding: 24px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 20px #00000008;
     }
 
-    .logo {
-      font-size: 48px;
-    }
+    .centro { text-align: center; }
+    .logo { font-size: 48px; }
 
-    h1 {
+    h1, h2, h3 {
       color: #176b78;
-      margin-bottom: 8px;
+      margin-top: 0;
+    }
+
+    h1 { margin-bottom: 8px; }
+    h2 { font-size: 22px; }
+    h3 { font-size: 17px; }
+
+    p {
+      line-height: 1.5;
     }
 
     .subtitulo {
@@ -52,7 +60,7 @@
     button {
       width: 100%;
       padding: 15px;
-      margin-top: 20px;
+      margin-top: 14px;
       border: 0;
       border-radius: 10px;
       background: #176b78;
@@ -61,20 +69,101 @@
       cursor: pointer;
     }
 
+    button.secundario {
+      background: #e2e8f0;
+      color: #176b78;
+    }
+
     button:disabled {
       opacity: .5;
       cursor: default;
     }
 
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: bold;
+      margin: 16px 0 7px;
+    }
+
+    select, textarea, input[type="number"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: white;
+      font: inherit;
+      color: #1e293b;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .dados {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .indicador {
+      padding: 14px;
+      background: #f1f5f9;
+      border-radius: 10px;
+    }
+
+    .indicador small {
+      display: block;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+
+    .indicador strong {
+      color: #176b78;
+      font-size: 20px;
+    }
+
+    .exercicio {
+      padding: 16px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .exercicio:last-child {
+      border-bottom: 0;
+    }
+
+    .exercicio h3 {
+      margin-bottom: 8px;
+    }
+
+    .exercicio p {
+      margin: 6px 0;
+      font-size: 14px;
+    }
+
+    .aviso {
+      background: #fff7ed;
+      color: #9a3412;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 12px 0;
+    }
+
     #status {
-      margin-top: 20px;
+      text-align: center;
+      margin: 16px 0;
       font-size: 14px;
       line-height: 1.5;
       overflow-wrap: anywhere;
     }
 
     .versao {
-      margin-top: 30px;
+      text-align: center;
+      margin: 24px 0;
       font-size: 12px;
       color: #94a3b8;
     }
@@ -84,158 +173,569 @@
 </head>
 
 <body>
+<main>
 
-  <main class="card">
+  <header class="centro">
     <div class="logo">🏋️</div>
     <h1>Health &amp; Fit</h1>
-
     <p class="subtitulo">
       Seu treino inteligente.<br>
       Sua evolução, todos os dias.
     </p>
+  </header>
 
+  <section id="telaLogin" class="card centro">
     <button id="entrar" disabled>
       Entrar com Google
     </button>
+  </section>
 
-    <div id="status" role="status"
-         aria-live="polite">
-      Carregando autenticação...
+  <section id="telaInicio" hidden>
+    <div class="card">
+      <h2 id="saudacao"></h2>
+      <p class="subtitulo">Vamos treinar hoje?</p>
+
+      <small>Seu objetivo</small>
+      <p><strong id="objetivo"></strong></p>
+
+      <div class="dados">
+        <div class="indicador">
+          <small>Frequência semanal</small>
+          <strong id="frequencia"></strong>
+        </div>
+
+        <div class="indicador">
+          <small>Duração habitual</small>
+          <strong id="duracao"></strong>
+        </div>
+      </div>
     </div>
 
-    <button id="sair" hidden>
-      Sair
-    </button>
+    <div class="card">
+      <h2>Treino de hoje</h2>
+      <p id="resumoTreino" class="subtitulo">
+        A IA preparará seu treino personalizado.
+      </p>
 
-    <div class="versao">
-      Health &amp; Fit — v0.2.0
+      <button id="iniciar">
+        Iniciar treino
+      </button>
     </div>
-  </main>
+  </section>
 
-  <script>
-    const CLIENT_ID =
-      '769761431113-n4hk316nuf25t9jd8pi62toqhtpsgjli.apps.googleusercontent.com';
+  <section id="telaCheckin" class="card" hidden>
+    <h2>Como você está hoje?</h2>
 
-    const BACKEND =
-      'https://script.google.com/macros/s/AKfycbxruazhbucGTCX85Kdjk5CESiGlXT2rO44xl1PSU9GHhvcWWPdsVh9OUt4C86ejk_oNrA/exec';
+    <form id="formCheckin">
 
-    const entrar = document.getElementById('entrar');
-    const sair = document.getElementById('sair');
-    const status = document.getElementById('status');
+      <label for="energia">Nível de energia</label>
+      <select id="energia">
+        <option>Baixa</option>
+        <option selected>Normal</option>
+        <option>Boa</option>
+      </select>
 
-    let cliente = null;
-    let tokenAtual = null;
+      <label for="sono">Qualidade do sono</label>
+      <select id="sono">
+        <option>Ruim</option>
+        <option selected>Regular</option>
+        <option>Bom</option>
+      </select>
 
-    function mensagem(texto, erro = false) {
-      status.textContent = texto;
-      status.style.color = erro
-        ? '#b91c1c'
-        : '#176b78';
+      <label for="dores">Dores ou desconfortos</label>
+      <select id="dores">
+        <option>Nenhuma</option>
+        <option>Leve</option>
+        <option>Moderada</option>
+        <option>Intensa</option>
+      </select>
+
+      <label for="disposicao">Disposição para treinar</label>
+      <select id="disposicao">
+        <option>Baixa</option>
+        <option selected>Normal</option>
+        <option>Boa</option>
+      </select>
+
+      <label for="tempo">Tempo disponível (minutos)</label>
+      <input id="tempo" type="number"
+             min="15" max="90" required>
+
+      <label for="alerta">
+        Está com dor no peito, falta de ar anormal,
+        tontura importante ou teve desmaio recente?
+      </label>
+
+      <select id="alerta" required>
+        <option value="">Selecione</option>
+        <option value="nao">Não</option>
+        <option value="sim">Sim</option>
+      </select>
+
+      <label for="observacoes">
+        Observações adicionais
+      </label>
+
+      <textarea id="observacoes"
+                maxlength="1000"
+                placeholder="Informe dores, limitações ou preferências para hoje."></textarea>
+
+      <button id="gerar" type="submit">
+        Gerar meu treino
+      </button>
+
+      <button id="voltarCheckin"
+              type="button"
+              class="secundario">
+        Voltar
+      </button>
+
+    </form>
+  </section>
+
+  <section id="telaTreino" hidden>
+    <div class="card">
+      <h2 id="tipoTreino"></h2>
+      <p id="objetivoTreino"></p>
+
+      <div class="dados">
+        <div class="indicador">
+          <small>Duração prevista</small>
+          <strong id="tempoTreino"></strong>
+        </div>
+
+        <div class="indicador">
+          <small>Exercícios</small>
+          <strong id="totalExercicios"></strong>
+        </div>
+      </div>
+
+      <p id="justificativa"></p>
+    </div>
+
+    <div class="card">
+      <h3>Aquecimento</h3>
+      <p id="aquecimento"></p>
+    </div>
+
+    <div class="card">
+      <h2>Seu treino</h2>
+      <div id="listaExercicios"></div>
+    </div>
+
+    <div class="card">
+      <h3>Orientações gerais</h3>
+      <p id="orientacoesGerais"></p>
+
+      <div class="aviso">
+        Treino em fase de validação.
+        Confirme as cargas disponíveis e a adequação
+        dos exercícios antes de executar.
+        Não treine com dor ou sintomas de alerta.
+      </div>
+
+      <button id="voltarTreino" class="secundario">
+        Voltar ao início
+      </button>
+    </div>
+  </section>
+
+  <div id="status" role="status" aria-live="polite">
+    Carregando autenticação...
+  </div>
+
+  <button id="sair" class="secundario" hidden>
+    Sair
+  </button>
+
+  <div class="versao">
+    Health &amp; Fit — v0.3.0
+  </div>
+
+</main>
+
+<script>
+  const CLIENT_ID =
+    '769761431113-n4hk316nuf25t9jd8pi62toqhtpsgjli.apps.googleusercontent.com';
+
+  const BACKEND =
+    'https://script.google.com/macros/s/AKfycbxruazhbucGTCX85Kdjk5CESiGlXT2rO44xl1PSU9GHhvcWWPdsVh9OUt4C86ejk_oNrA/exec';
+
+  const $ = id => document.getElementById(id);
+
+  let cliente = null;
+  let tokenAtual = null;
+  let usuarioAtual = null;
+  let treinoAtual = null;
+  let ocupado = false;
+
+  function mensagem(texto, erro = false) {
+    $('status').textContent = texto;
+    $('status').style.color = erro
+      ? '#b91c1c'
+      : '#176b78';
+  }
+
+  function mostrarTela(tela) {
+    [
+      'telaLogin',
+      'telaInicio',
+      'telaCheckin',
+      'telaTreino'
+    ].forEach(id => {
+      $(id).hidden = id !== tela;
+    });
+
+    window.scrollTo(0, 0);
+  }
+
+  function bloquear(valor) {
+    ocupado = valor;
+
+    [
+      'iniciar',
+      'gerar',
+      'sair',
+      'voltarCheckin',
+      'voltarTreino'
+    ].forEach(id => {
+      $(id).disabled = valor;
+    });
+  }
+
+  async function api(action, dados = {}) {
+    const resposta = await fetch(BACKEND, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'text/plain;charset=UTF-8'
+      },
+      body: JSON.stringify({
+        ...dados,
+        action: action,
+        token: tokenAtual
+      }),
+      credentials: 'omit',
+      redirect: 'follow'
+    });
+
+    if (!resposta.ok) {
+      throw new Error('Falha na comunicação.');
     }
 
-    async function autenticar(token) {
-      entrar.disabled = true;
-      mensagem('Validando sua conta...');
+    const resultado = await resposta.json();
 
-      try {
-        const resposta = await fetch(BACKEND, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'text/plain;charset=UTF-8'
-          },
-          body: JSON.stringify({
-            action: 'autenticar',
-            token: token
-          }),
-          credentials: 'omit',
-          redirect: 'follow'
-        });
+    if (!resultado.ok) {
+      throw new Error(
+        resultado.mensagem ||
+        'Não foi possível concluir a operação.'
+      );
+    }
 
-        if (!resposta.ok) {
-          throw new Error('Falha na comunicação.');
+    return resultado.data;
+  }
+
+  function atualizarInicio() {
+    $('saudacao').textContent =
+      'Olá, ' + usuarioAtual.nome + '!';
+
+    $('objetivo').textContent =
+      usuarioAtual.objetivo;
+
+    $('frequencia').textContent =
+      usuarioAtual.frequencia + ' dias';
+
+    $('duracao').textContent =
+      usuarioAtual.duracao + ' min';
+
+    $('iniciar').textContent = treinoAtual
+      ? 'Consultar treino salvo'
+      : 'Iniciar treino';
+
+    $('resumoTreino').textContent = treinoAtual
+      ? 'Você possui um treino planejado.'
+      : 'A IA preparará seu treino personalizado.';
+
+    mostrarTela('telaInicio');
+  }
+
+  async function autenticar(token) {
+    $('entrar').disabled = true;
+    tokenAtual = token;
+
+    mensagem('Validando sua conta...');
+
+    try {
+      const dados = await api('autenticar');
+
+      usuarioAtual = dados.usuario;
+
+      treinoAtual = await api('consultarTreino');
+
+      $('sair').hidden = false;
+
+      atualizarInicio();
+      mensagem('');
+
+    } catch (erro) {
+      tokenAtual = null;
+      usuarioAtual = null;
+      treinoAtual = null;
+
+      $('entrar').disabled = false;
+      $('sair').hidden = true;
+
+      mostrarTela('telaLogin');
+      mensagem(erro.message, true);
+    }
+  }
+
+  function adicionarTexto(pai, tag, texto) {
+    const elemento = document.createElement(tag);
+    elemento.textContent = texto;
+    pai.appendChild(elemento);
+    return elemento;
+  }
+
+  function mostrarTreino() {
+    const treino = treinoAtual.treino;
+
+    $('tipoTreino').textContent =
+      treino.tipoTreino;
+
+    $('objetivoTreino').textContent =
+      treino.objetivo;
+
+    $('tempoTreino').textContent =
+      treino.duracaoPrevistaMin + ' min';
+
+    $('totalExercicios').textContent =
+      treino.exercicios.length;
+
+    $('justificativa').textContent =
+      treino.justificativa || '';
+
+    $('aquecimento').textContent =
+      treino.aquecimento || '';
+
+    $('orientacoesGerais').textContent =
+      treino.orientacoesGerais || '';
+
+    const lista = $('listaExercicios');
+
+    lista.replaceChildren();
+
+    treino.exercicios.forEach((exercicio, i) => {
+      const bloco = document.createElement('div');
+      bloco.className = 'exercicio';
+
+      adicionarTexto(
+        bloco, 'h3',
+        (i + 1) + '. ' + exercicio.nome
+      );
+
+      adicionarTexto(
+        bloco, 'p',
+        exercicio.series + ' séries × ' +
+        exercicio.repeticoesMin + '–' +
+        exercicio.repeticoesMax + ' repetições'
+      );
+
+      const carga =
+        exercicio.cargaKg === null ||
+        exercicio.cargaKg === undefined ||
+        exercicio.cargaKg === ''
+          ? 'A definir'
+          : exercicio.cargaKg + ' kg' +
+            (exercicio.tipoCarga === 'POR_MAO'
+              ? ' por mão'
+              : ' (' + exercicio.tipoCarga + ')');
+
+      adicionarTexto(
+        bloco, 'p', 'Carga: ' + carga
+      );
+
+      adicionarTexto(
+        bloco, 'p',
+        'Descanso: ' + exercicio.descansoSeg +
+        ' segundos'
+      );
+
+      adicionarTexto(
+        bloco, 'p',
+        'Repetições em reserva: ' +
+        exercicio.rirAlvo
+      );
+
+      adicionarTexto(
+        bloco, 'p',
+        exercicio.orientacoes || ''
+      );
+
+      lista.appendChild(bloco);
+    });
+
+    mostrarTela('telaTreino');
+  }
+
+  window.addEventListener('load', function() {
+    if (!window.google?.accounts?.oauth2) {
+      mensagem(
+        'Não foi possível carregar o login Google.',
+        true
+      );
+      return;
+    }
+
+    cliente = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: 'openid email profile',
+
+      callback: function(resposta) {
+        if (resposta.error ||
+            !resposta.access_token) {
+          mensagem('Login não concluído.', true);
+          $('entrar').disabled = false;
+          return;
         }
 
-        const resultado = await resposta.json();
+        autenticar(resposta.access_token);
+      },
 
-        if (!resultado.ok) {
+      error_callback: function() {
+        mensagem('Login interrompido.', true);
+        $('entrar').disabled = false;
+      }
+    });
+
+    $('entrar').disabled = false;
+    mensagem('Entre com sua conta autorizada.');
+  });
+
+  $('entrar').addEventListener('click', function() {
+    if (!cliente) return;
+
+    $('entrar').disabled = true;
+
+    try {
+      cliente.requestAccessToken({
+        prompt: 'select_account'
+      });
+    } catch (erro) {
+      mensagem(
+        'Não foi possível iniciar o login.',
+        true
+      );
+      $('entrar').disabled = false;
+    }
+  });
+
+  $('iniciar').addEventListener('click', function() {
+    if (ocupado) return;
+
+    mensagem('');
+
+    if (treinoAtual) {
+      mostrarTreino();
+      return;
+    }
+
+    $('formCheckin').reset();
+
+    $('tempo').value = Math.max(
+      15,
+      Math.min(90, Number(usuarioAtual.duracao) || 50)
+    );
+
+    mostrarTela('telaCheckin');
+  });
+
+  $('formCheckin').addEventListener(
+    'submit', async function(evento) {
+      evento.preventDefault();
+
+      if (ocupado) return;
+
+      const checkin = {
+        energia: $('energia').value,
+        sono: $('sono').value,
+        dores: $('dores').value,
+        disposicao: $('disposicao').value,
+        duracaoDisponivelMin: Number($('tempo').value),
+        sinaisAlerta: $('alerta').value === 'sim',
+        observacoes: $('observacoes').value
+      };
+
+      bloquear(true);
+
+      $('gerar').textContent = 'Preparando treino...';
+
+      mensagem(
+        'A inteligência artificial está preparando ' +
+        'seu treino. Aguarde alguns segundos.'
+      );
+
+      try {
+        const dados = await api(
+          'gerarTreino', { checkin: checkin }
+        );
+
+        if (dados.liberado === false) {
+          mensagem(dados.mensagem, true);
+          return;
+        }
+
+        if (!dados || !dados.treino) {
           throw new Error(
-            resultado.mensagem || 'Acesso não autorizado.'
+            'Não foi possível recuperar o treino.'
           );
         }
 
-        tokenAtual = token;
+        treinoAtual = dados;
 
-        mensagem(
-          'Olá, ' + resultado.data.usuario.nome +
-          '! Autenticação realizada com sucesso.'
-        );
-
-        entrar.hidden = true;
-        sair.hidden = false;
+        mostrarTreino();
+        mensagem('Treino salvo com sucesso!');
 
       } catch (erro) {
-        tokenAtual = null;
         mensagem(erro.message, true);
-        entrar.disabled = false;
+
+      } finally {
+        bloquear(false);
+        $('gerar').textContent = 'Gerar meu treino';
       }
     }
+  );
 
-    window.addEventListener('load', function() {
-      if (!window.google?.accounts?.oauth2) {
-        mensagem(
-          'Não foi possível carregar o login Google.',
-          true
-        );
-        return;
-      }
+  $('voltarCheckin').addEventListener(
+    'click', function() {
+      atualizarInicio();
+      mensagem('');
+    }
+  );
 
-      cliente = google.accounts.oauth2.initTokenClient({
-        client_id: CLIENT_ID,
-        scope: 'openid email profile',
+  $('voltarTreino').addEventListener(
+    'click', function() {
+      atualizarInicio();
+      mensagem('');
+    }
+  );
 
-        callback: function(resposta) {
-          if (resposta.error || !resposta.access_token) {
-            mensagem('Login não concluído.', true);
-            entrar.disabled = false;
-            return;
-          }
+  $('sair').addEventListener('click', function() {
+    if (ocupado) return;
 
-          autenticar(resposta.access_token);
-        },
+    tokenAtual = null;
+    usuarioAtual = null;
+    treinoAtual = null;
 
-        error_callback: function() {
-          mensagem('Login interrompido.', true);
-          entrar.disabled = false;
-        }
-      });
+    $('formCheckin').reset();
+    $('listaExercicios').replaceChildren();
 
-      entrar.disabled = false;
-      mensagem('Entre com sua conta autorizada.');
-    });
+    $('entrar').disabled = false;
+    $('sair').hidden = true;
 
-    entrar.addEventListener('click', function() {
-      if (!cliente) return;
-
-      entrar.disabled = true;
-
-      try {
-        cliente.requestAccessToken({
-          prompt: 'select_account'
-        });
-      } catch (erro) {
-        mensagem('Não foi possível iniciar o login.', true);
-        entrar.disabled = false;
-      }
-    });
-
-    sair.addEventListener('click', function() {
-      tokenAtual = null;
-      entrar.hidden = false;
-      entrar.disabled = false;
-      sair.hidden = true;
-      mensagem('Sessão local encerrada.');
-    });
-  </script>
+    mostrarTela('telaLogin');
+    mensagem('Sessão local encerrada.');
+  });
+</script>
 
 </body>
 </html>
