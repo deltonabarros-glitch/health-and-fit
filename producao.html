@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+  <title>Health & Fit</title>
+
+  <script src="https://accounts.google.com/gsi/client"
+          async defer></script>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      width: 100%;
+      max-width: 420px;
+      padding: 32px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 8px 30px #00000012;
+    }
+
+    .logo {
+      font-size: 48px;
+    }
+
+    h1 {
+      color: #176b78;
+      margin-bottom: 8px;
+    }
+
+    .subtitulo {
+      color: #64748b;
+      line-height: 1.5;
+    }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 20px;
+      border: 0;
+      border-radius: 10px;
+      background: #176b78;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: default;
+    }
+
+    #status {
+      margin-top: 20px;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .versao {
+      margin-top: 30px;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+
+<body>
+
+  <main class="card">
+    <div class="logo">🏋️</div>
+    <h1>Health &amp; Fit</h1>
+
+    <p class="subtitulo">
+      Seu treino inteligente.<br>
+      Sua evolução, todos os dias.
+    </p>
+
+    <button id="entrar" disabled>
+      Entrar com Google
+    </button>
+
+    <div id="status" role="status"
+         aria-live="polite">
+      Carregando autenticação...
+    </div>
+
+    <button id="sair" hidden>
+      Sair
+    </button>
+
+    <div class="versao">
+      Health &amp; Fit — v0.2.0
+    </div>
+  </main>
+
+  <script>
+    const CLIENT_ID =
+      '769761431113-n4hk316nuf25t9jd8pi62toqhtpsgjli.apps.googleusercontent.com';
+
+    const BACKEND =
+      'https://script.google.com/macros/s/AKfycbxruazhbucGTCX85Kdjk5CESiGlXT2rO44xl1PSU9GHhvcWWPdsVh9OUt4C86ejk_oNrA/exec';
+
+    const entrar = document.getElementById('entrar');
+    const sair = document.getElementById('sair');
+    const status = document.getElementById('status');
+
+    let cliente = null;
+    let tokenAtual = null;
+
+    function mensagem(texto, erro = false) {
+      status.textContent = texto;
+      status.style.color = erro
+        ? '#b91c1c'
+        : '#176b78';
+    }
+
+    async function autenticar(token) {
+      entrar.disabled = true;
+      mensagem('Validando sua conta...');
+
+      try {
+        const resposta = await fetch(BACKEND, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'text/plain;charset=UTF-8'
+          },
+          body: JSON.stringify({
+            action: 'autenticar',
+            token: token
+          }),
+          credentials: 'omit',
+          redirect: 'follow'
+        });
+
+        if (!resposta.ok) {
+          throw new Error('Falha na comunicação.');
+        }
+
+        const resultado = await resposta.json();
+
+        if (!resultado.ok) {
+          throw new Error(
+            resultado.mensagem || 'Acesso não autorizado.'
+          );
+        }
+
+        tokenAtual = token;
+
+        mensagem(
+          'Olá, ' + resultado.data.usuario.nome +
+          '! Autenticação realizada com sucesso.'
+        );
+
+        entrar.hidden = true;
+        sair.hidden = false;
+
+      } catch (erro) {
+        tokenAtual = null;
+        mensagem(erro.message, true);
+        entrar.disabled = false;
+      }
+    }
+
+    window.addEventListener('load', function() {
+      if (!window.google?.accounts?.oauth2) {
+        mensagem(
+          'Não foi possível carregar o login Google.',
+          true
+        );
+        return;
+      }
+
+      cliente = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope: 'openid email profile',
+
+        callback: function(resposta) {
+          if (resposta.error || !resposta.access_token) {
+            mensagem('Login não concluído.', true);
+            entrar.disabled = false;
+            return;
+          }
+
+          autenticar(resposta.access_token);
+        },
+
+        error_callback: function() {
+          mensagem('Login interrompido.', true);
+          entrar.disabled = false;
+        }
+      });
+
+      entrar.disabled = false;
+      mensagem('Entre com sua conta autorizada.');
+    });
+
+    entrar.addEventListener('click', function() {
+      if (!cliente) return;
+
+      entrar.disabled = true;
+
+      try {
+        cliente.requestAccessToken({
+          prompt: 'select_account'
+        });
+      } catch (erro) {
+        mensagem('Não foi possível iniciar o login.', true);
+        entrar.disabled = false;
+      }
+    });
+
+    sair.addEventListener('click', function() {
+      tokenAtual = null;
+      entrar.hidden = false;
+      entrar.disabled = false;
+      sair.hidden = true;
+      mensagem('Sessão local encerrada.');
+    });
+  </script>
+
+</body>
+</html>
