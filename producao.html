@@ -73,6 +73,10 @@
       background: #e2e8f0;
       color: #176b78;
     }
+    button.perigo {
+  background: #fef2f2;
+  color: #b91c1c;
+}
 
     button:disabled {
       opacity: .5;
@@ -335,8 +339,12 @@
       </div>
 
       <button id="voltarTreino" class="secundario">
-        Voltar ao início
-      </button>
+  Voltar ao início
+</button>
+
+<button id="descartar" class="perigo">
+  Descartar treino
+</button>
     </div>
   </section>
 
@@ -397,7 +405,8 @@
       'gerar',
       'sair',
       'voltarCheckin',
-      'voltarTreino'
+      'voltarTreino',
+      'descartar'
     ].forEach(id => {
       $(id).disabled = valor;
     });
@@ -718,6 +727,43 @@
       mensagem('');
     }
   );
+
+$('descartar').addEventListener(
+  'click', async function() {
+    if (ocupado || !treinoAtual) return;
+
+    const confirmado = window.confirm(
+      'Deseja descartar este treino? ' +
+      'Ele não será contabilizado como realizado.'
+    );
+
+    if (!confirmado) return;
+
+    bloquear(true);
+    $('descartar').disabled = true;
+
+    mensagem('Descartando treino...');
+
+    try {
+      await api('descartarTreino', {
+        idSessao: treinoAtual.idSessao
+      });
+
+      treinoAtual = null;
+
+      atualizarInicio();
+
+      mensagem('Treino descartado com sucesso.');
+
+    } catch (erro) {
+      mensagem(erro.message, true);
+
+    } finally {
+      bloquear(false);
+      $('descartar').disabled = false;
+    }
+  }
+);
 
   $('sair').addEventListener('click', function() {
     if (ocupado) return;
