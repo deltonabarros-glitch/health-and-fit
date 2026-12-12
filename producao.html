@@ -357,7 +357,7 @@
   </button>
 
   <div class="versao">
-    Health &amp; Fit — v0.3.1
+    Health &amp; Fit — v0.3.2
   </div>
 
 </main>
@@ -412,7 +412,20 @@
     });
   }
 
-  async function api(action, dados = {}) {
+  
+async function api(action, dados = {}) {
+  const controlador = new AbortController();
+
+  const limite = action === 'gerarTreino'
+    ? 120000
+    : 30000;
+
+  const temporizador = setTimeout(
+    () => controlador.abort(),
+    limite
+  );
+
+  try {
     const resposta = await fetch(BACKEND, {
       method: 'POST',
       headers: {
@@ -424,14 +437,33 @@
         token: tokenAtual
       }),
       credentials: 'omit',
-      redirect: 'follow'
+      redirect: 'follow',
+      cache: 'no-store',
+      signal: controlador.signal
     });
 
     if (!resposta.ok) {
       throw new Error('Falha na comunicação.');
     }
 
-    const resultado = await resposta.json();
+    const texto = await resposta.text();
+
+    let resultado;
+
+    try {
+      resultado = JSON.parse(texto);
+    } catch {
+      throw new Error(
+        'Resposta inválida do servidor.'
+      );
+    }
+
+    if (!resultado ||
+        typeof resultado.ok !== 'boolean') {
+      throw new Error(
+        'Resposta inesperada do servidor.'
+      );
+    }
 
     if (!resultado.ok) {
       throw new Error(
@@ -441,7 +473,21 @@
     }
 
     return resultado.data;
+
+  } catch (erro) {
+    if (erro.name === 'AbortError') {
+      throw new Error(
+        'O servidor demorou para responder. ' +
+        'Verifique o estado do treino antes de tentar novamente.'
+      );
+    }
+
+    throw erro;
+
+  } finally {
+    clearTimeout(temporizador);
   }
+}
 
   function atualizarInicio() {
     $('saudacao').textContent =
@@ -728,6 +774,7 @@
     }
   );
 
+
 $('descartar').addEventListener(
   'click', async function() {
     if (ocupado || !treinoAtual) return;
@@ -739,31 +786,82 @@ $('descartar').addEventListener(
 
     if (!confirmado) return;
 
+    const idSessao = treinoAtual.idSessao;
+
     bloquear(true);
-    $('descartar').disabled = true;
+
+    $('descartar').textContent =
+      'Descartando...';
 
     mensagem('Descartando treino...');
 
     try {
-      await api('descartarTreino', {
-        idSessao: treinoAtual.idSessao
-      });
+      const resultado = await api(
+        'descartarTreino',
+        { idSessao: idSessao }
+      );
+
+      if (!resultado || !resultado.sucesso) {
+        throw new Error(
+          'Descarte não confirmado.'
+        );
+      }
 
       treinoAtual = null;
-
       atualizarInicio();
 
-      mensagem('Treino descartado com sucesso.');
+      mensagem(
+        'Treino descartado com sucesso.'
+      );
 
     } catch (erro) {
-      mensagem(erro.message, true);
+      mensagem(
+        'Verificando situação do treino...'
+      );
+
+      try {
+        treinoAtual = await api(
+          'consultarTreino'
+        );
+
+        if (!treinoAtual) {
+          atualizarInicio();
+
+          mensagem(
+            'Não há mais treino aberto.'
+          );
+
+        } else if (
+          treinoAtual.idSessao !== idSessao
+        ) {
+          atualizarInicio();
+
+          mensagem(
+            'A situação do treino foi atualizada.'
+          );
+
+        } else {
+          mostrarTreino();
+          mensagem(erro.message, true);
+        }
+
+      } catch (erroConsulta) {
+        mensagem(
+          'Não foi possível confirmar o descarte. ' +
+          'Saia e entre novamente no aplicativo.',
+          true
+        );
+      }
 
     } finally {
       bloquear(false);
-      $('descartar').disabled = false;
+
+      $('descartar').textContent =
+        'Descartar treino';
     }
   }
 );
+
 
   $('sair').addEventListener('click', function() {
     if (ocupado) return;
